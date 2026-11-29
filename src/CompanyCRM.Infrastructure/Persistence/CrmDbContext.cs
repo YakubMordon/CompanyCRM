@@ -29,6 +29,7 @@ public class CrmDbContext : DbContext
     public DbSet<InvoiceLineItem> InvoiceLineItems => Set<InvoiceLineItem>();
     public DbSet<ClientRetainer> ClientRetainers => Set<ClientRetainer>();
     public DbSet<BudgetOverageAlertLog> BudgetOverageAlertLogs => Set<BudgetOverageAlertLog>();
+    public DbSet<AiStandupBriefing> AiStandupBriefings => Set<AiStandupBriefing>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

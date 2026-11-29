@@ -199,6 +199,11 @@ if (!app.Environment.IsEnvironment("Testing"))
             "budget-overage-monitor",
             job => job.ExecuteAsync(CancellationToken.None),
             "0 * * * *");
+
+        RecurringJob.AddOrUpdate<DailyStandupBriefingJob>(
+            "daily-standup-briefing",
+            job => job.ExecuteAsync(CancellationToken.None),
+            "30 10 * * 1-5");
     }
     catch (Exception ex)
     {

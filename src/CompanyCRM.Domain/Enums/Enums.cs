@@ -119,6 +119,28 @@ public enum SyncConflictType
 }
 
 /// <summary>
+/// Overall team/sprint sentiment classification for AI retrospectives.
+/// </summary>
+public enum SentimentLevel
+{
+    Positive = 0,
+    Mixed = 1,
+    Strained = 2,
+    Critical = 3
+}
+
+/// <summary>
+/// Severity of a detected sprint delivery bottleneck.
+/// </summary>
+public enum BottleneckSeverity
+{
+    Low = 0,
+    Medium = 1,
+    High = 2,
+    Critical = 3
+}
+
+/// <summary>
 /// Current status of a synchronization conflict.
 /// </summary>
 public enum ConflictStatus

@@ -694,3 +694,119 @@ export interface DailyPlanSubmittedDto {
   submittedAt: string;
   itemsCount: number;
 }
+
+// ==========================================
+// Phase 3: AI-Assisted Operations
+// ==========================================
+
+export type SentimentLevel = 'Positive' | 'Mixed' | 'Strained' | 'Critical';
+export type BottleneckSeverity = 'Low' | 'Medium' | 'High' | 'Critical';
+
+export interface GenerateStandupBriefingRequestDto {
+  date: string;
+  projectId?: string | null;
+  dispatchNotifications?: boolean;
+}
+
+export interface StandupBlockerDto {
+  employeeId: string;
+  employeeName: string;
+  department: string;
+  blockerText: string;
+  severity: string;
+}
+
+export interface StandupBriefingDto {
+  id: string;
+  briefingDate: string;
+  projectId?: string | null;
+  projectName?: string | null;
+  executiveSummaryMarkdown: string;
+  keyHighlights: string[];
+  blockers: StandupBlockerDto[];
+  totalEmployees: number;
+  submittedCount: number;
+  onTimeCount: number;
+  totalPlannedHours: number;
+  isSimulated: boolean;
+  modelUsed: string;
+  generatedAt: string;
+}
+
+export interface SprintRetrospectiveRequestDto {
+  projectId: string;
+  sprintName?: string | null;
+}
+
+export interface SprintBottleneckDto {
+  category: string;
+  title: string;
+  description: string;
+  severity: BottleneckSeverity;
+  affectedWorkItemCodes: string[];
+}
+
+export interface SprintMetricsSnapshotDto {
+  totalItems: number;
+  completedItems: number;
+  blockedOrClarificationItems: number;
+  overBudgetItems: number;
+  estimatedHours: number;
+  loggedHours: number;
+  lateDailyPlansCount: number;
+}
+
+export interface SprintRetrospectiveDto {
+  projectId: string;
+  projectName: string;
+  sprintName: string;
+  sentimentScore: number;
+  sentimentLevel: SentimentLevel;
+  narrativeSummary: string;
+  bottlenecks: SprintBottleneckDto[];
+  wentWell: string[];
+  needsImprovement: string[];
+  actionItems: string[];
+  metrics: SprintMetricsSnapshotDto;
+  isSimulated: boolean;
+  generatedAt: string;
+}
+
+export interface MatchedSkillDto {
+  skillName: string;
+  category: string;
+  proficiencyLevel: number;
+  yearsOfExperience: number;
+}
+
+export interface DeveloperCandidateMatchDto {
+  employeeId: string;
+  fullName: string;
+  department: string;
+  jobTitle: string;
+  seniorityRank: SeniorityRank;
+  overallMatchScore: number;
+  skillMatchScore: number;
+  capacityScore: number;
+  weeklyCapacityHours: number;
+  currentlyAllocatedHours: number;
+  availableHours: number;
+  projectedUtilizationPercent: number;
+  matchedSkills: MatchedSkillDto[];
+  rationale: string;
+}
+
+export interface WorkItemCapacityRecommendationDto {
+  workItemId: string;
+  workItemCode: string;
+  title: string;
+  type: WorkItemType;
+  priority: WorkItemPriority;
+  estimatedHours: number;
+  candidates: DeveloperCandidateMatchDto[];
+}
+
+export interface ApplyCapacityAssignmentRequestDto {
+  workItemId: string;
+  assigneeId: string;
+}

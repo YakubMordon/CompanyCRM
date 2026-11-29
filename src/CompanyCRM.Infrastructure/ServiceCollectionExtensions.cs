@@ -98,6 +98,16 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAccountingExportService, AccountingExportService>();
         services.AddScoped<IRetainerService, RetainerService>();
 
+        // 6b. AI-Assisted Operations (Phase 3)
+        services.AddHttpClient<Ai.OpenAiCompatibleLlmClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        services.AddScoped<ILlmClient>(sp => sp.GetRequiredService<Ai.OpenAiCompatibleLlmClient>());
+        services.AddScoped<IStandupAggregatorService, StandupAggregatorService>();
+        services.AddScoped<ISprintRetrospectiveService, SprintRetrospectiveService>();
+        services.AddScoped<ICapacityBalancerService, CapacityBalancerService>();
+
         // 7. Email Notifications (MailKit with MailPit SMTP & In-App DB log) & Chat Webhooks (Slack / Teams)
         services.AddScoped<IEmailNotificationService, MailKitEmailNotificationService>();
         services.AddHttpClient<SlackTeamsWebhookNotificationService>(client =>
@@ -112,6 +122,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ExternalSyncReconciliationJob>();
         services.AddScoped<MonthlyInvoiceGenerationJob>();
         services.AddScoped<BudgetOverageMonitorJob>();
+        services.AddScoped<DailyStandupBriefingJob>();
 
         services.AddHangfire((sp, hangfireConfig) =>
         {

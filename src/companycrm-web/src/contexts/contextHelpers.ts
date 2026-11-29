@@ -65,6 +65,11 @@ export function canAccessRoute(
     return role === 'TeamLead' || role === 'HigherManagement';
   }
 
+  // AI Operations requires TeamLead or HigherManagement
+  if (normalizedPath === '/ai-operations') {
+    return role === 'TeamLead' || role === 'HigherManagement';
+  }
+
   // Management Portal requires management:* (HigherManagement only)
   if (normalizedPath === '/management') {
     if (permissions && permissions.some((p) => p.startsWith('management:'))) return true;

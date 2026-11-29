@@ -15,6 +15,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import AssessmentIcon from '@mui/icons-material/Assessment';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useAuth } from '../../contexts/AuthContext';
 
 export const SIDEBAR_WIDTH = 250;
@@ -32,6 +33,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Employees Directory', path: '/employees', icon: <PeopleIcon /> },
   { label: 'My Profile', path: '/profile', icon: <AccountCircleIcon /> },
   { label: 'Planning', path: '/planning', icon: <EventNoteIcon /> },
+  { label: 'AI Operations', path: '/ai-operations', icon: <AutoAwesomeIcon /> },
   { label: 'Management Portal', path: '/management', icon: <AssessmentIcon /> },
 ];
 
