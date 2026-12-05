@@ -49,7 +49,51 @@ export interface SyncSummary {
   serverTimestamp: string;
 }
 
+type SyncListener = (isSyncing: boolean) => void;
+const listeners = new Set<SyncListener>();
+let activeSync: Promise<SyncSummary> | null = null;
+
+export function subscribeSyncState(listener: SyncListener): () => void {
+  listeners.add(listener);
+  listener(activeSync !== null);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function notifySyncState(isSyncing: boolean) {
+  for (const listener of listeners) {
+    listener(isSyncing);
+  }
+}
+
 export async function runFullSync(): Promise<SyncSummary> {
+  if (activeSync) {
+    return activeSync;
+  }
+
+  activeSync = executeSync();
+  notifySyncState(true);
+  try {
+    return await activeSync;
+  } finally {
+    activeSync = null;
+    notifySyncState(false);
+  }
+}
+
+export function startAutoSyncListener(): () => void {
+  let wasOnline: boolean | null = null;
+  return NetInfo.addEventListener((state) => {
+    const isOnline = Boolean(state.isConnected);
+    if (isOnline && wasOnline === false) {
+      void runFullSync().catch(() => undefined);
+    }
+    wasOnline = isOnline;
+  });
+}
+
+async function executeSync(): Promise<SyncSummary> {
   const netState = await NetInfo.fetch();
   if (!netState.isConnected) {
     throw new Error('Device is offline. Changes remain queued in local SQLite.');

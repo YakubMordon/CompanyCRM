@@ -3,6 +3,7 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { enqueueOfflineMutation, getCachedWorkItems } from '@/shared/db/sqliteClient';
 import { runFullSync } from '@/modules/mobile-sync/syncEngine';
+import { generateUuid } from '@/shared/utils/uuid';
 import type { MobileWorkItem } from '@/shared/types/models';
 
 const WorkItemCard = memo(function WorkItemCard({
@@ -55,11 +56,12 @@ export default function WorkItemsScreen() {
   }, [loadLocal]);
 
   const handleLogTime = useCallback(async (item: MobileWorkItem) => {
-    const mutationId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const mutationId = generateUuid();
+    const timeEntryId = generateUuid();
     await enqueueOfflineMutation({
       mutationId,
       entityType: 'TimeEntry',
-      entityId: item.id,
+      entityId: timeEntryId,
       action: 'LogTimeEntry',
       payloadJson: JSON.stringify({
         workItemId: item.id,

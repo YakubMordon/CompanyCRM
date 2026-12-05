@@ -1,6 +1,10 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using CompanyCRM.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CompanyCRM.Api.Modules.Identity.Controllers;
 
@@ -10,15 +14,18 @@ public class AuthController : ControllerBase
 {
     private readonly IEmployeeRepository _employeeRepository;
     private readonly ITokenService _tokenService;
+    private readonly CrmDbContext _dbContext;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         IEmployeeRepository employeeRepository,
         ITokenService tokenService,
+        CrmDbContext dbContext,
         ILogger<AuthController> logger)
     {
         _employeeRepository = employeeRepository;
         _tokenService = tokenService;
+        _dbContext = dbContext;
         _logger = logger;
     }
 
@@ -41,11 +48,12 @@ public class AuthController : ControllerBase
         }
 
         var (token, expiresAt) = _tokenService.GenerateToken(employee);
+        var refreshToken = await IssueRefreshTokenAsync(employee.Id, ct);
         var permissions = GetPermissionsForRole(employee.Role);
         var userDto = MapProfile(employee);
 
         _logger.LogInformation("User {EmployeeId} ({Email}) authenticated with role {Role}", employee.Id, employee.Email, employee.Role);
-        return Ok(new AuthResponseDto(token, expiresAt, userDto, employee.Role.ToString(), permissions));
+        return Ok(new AuthResponseDto(token, expiresAt, userDto, employee.Role.ToString(), permissions, refreshToken));
     }
 
     [HttpGet("me")]
@@ -143,10 +151,69 @@ public class AuthController : ControllerBase
         }
 
         var (token, expiresAt) = _tokenService.GenerateToken(employee);
+        var refreshToken = await IssueRefreshTokenAsync(employee.Id, ct);
         var permissions = GetPermissionsForRole(employee.Role);
         var userDto = MapProfile(employee);
 
-        return Ok(new AuthResponseDto(token, expiresAt, userDto, employee.Role.ToString(), permissions));
+        return Ok(new AuthResponseDto(token, expiresAt, userDto, employee.Role.ToString(), permissions, refreshToken));
+    }
+
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    public async Task<ActionResult<AuthResponseDto>> Refresh([FromBody] RefreshTokenRequest request, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(request.RefreshToken))
+            return Unauthorized(new { message = "Refresh token is required." });
+
+        var tokenHash = HashToken(request.RefreshToken);
+        var stored = await _dbContext.RefreshTokens
+            .FirstOrDefaultAsync(r => r.TokenHash == tokenHash, ct);
+
+        if (stored == null || !stored.IsActive)
+            return Unauthorized(new { message = "Invalid or expired refresh token." });
+
+        var employee = await _employeeRepository.GetByIdWithSkillsAsync(stored.EmployeeId, trackChanges: false, ct);
+        if (employee == null)
+            return Unauthorized(new { message = "Employee not found." });
+
+        var (newToken, expiresAt) = _tokenService.GenerateToken(employee);
+        var newRefreshToken = await IssueRefreshTokenAsync(employee.Id, ct, replacedToken: stored);
+
+        var permissions = GetPermissionsForRole(employee.Role);
+        var userDto = MapProfile(employee);
+
+        return Ok(new AuthResponseDto(newToken, expiresAt, userDto, employee.Role.ToString(), permissions, newRefreshToken));
+    }
+
+    private async Task<string> IssueRefreshTokenAsync(
+        Guid employeeId,
+        CancellationToken ct,
+        RefreshToken? replacedToken = null)
+    {
+        var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        var hash = HashToken(rawToken);
+
+        if (replacedToken != null)
+        {
+            replacedToken.RevokedAt = DateTimeOffset.UtcNow;
+            replacedToken.ReplacedByTokenHash = hash;
+        }
+
+        _dbContext.RefreshTokens.Add(new RefreshToken
+        {
+            EmployeeId = employeeId,
+            TokenHash = hash,
+            ExpiresAt = DateTimeOffset.UtcNow.AddDays(30)
+        });
+
+        await _dbContext.SaveChangesAsync(ct);
+        return rawToken;
+    }
+
+    private static string HashToken(string rawToken)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawToken));
+        return Convert.ToHexString(bytes);
     }
 
     private static EmployeeProfileDto MapProfile(Employee e)

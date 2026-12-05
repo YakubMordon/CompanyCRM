@@ -66,6 +66,37 @@ public class WorkItem : BaseEntity<Guid>, ITenantScoped
                ReviewStatus != ReviewStatus.Denied;
     }
 
+    public bool TryTransitionKanban(WorkItemStatus targetStatus, out string? reason)
+    {
+        if (!CanTransitionKanban())
+        {
+            reason = $"WorkItem cannot transition from status {Status} (review status: {ReviewStatus}).";
+            return false;
+        }
+
+        var isKanbanTarget = targetStatus is WorkItemStatus.Backlog
+            or WorkItemStatus.Todo
+            or WorkItemStatus.InProgress
+            or WorkItemStatus.InVerify
+            or WorkItemStatus.Done;
+
+        if (!isKanbanTarget)
+        {
+            reason = $"Target status {targetStatus} is not a valid Kanban state.";
+            return false;
+        }
+
+        // Enforce sequential-ish workflow: cannot jump directly from Backlog/Todo to Done without InProgress/InVerify
+        if (targetStatus == WorkItemStatus.Done && Status is WorkItemStatus.Backlog or WorkItemStatus.Todo)
+        {
+            reason = $"Cannot transition directly from {Status} to Done; move to InProgress or InVerify first.";
+            return false;
+        }
+
+        reason = null;
+        return true;
+    }
+
     public bool CanPushToExternal()
     {
         if (ReviewStatus == ReviewStatus.Pending || 

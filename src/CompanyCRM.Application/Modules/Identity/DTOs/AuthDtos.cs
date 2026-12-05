@@ -8,8 +8,11 @@ public record AuthResponseDto(
     DateTimeOffset ExpiresAt,
     EmployeeProfileDto User,
     string Role,
-    IReadOnlyList<string> Permissions
+    IReadOnlyList<string> Permissions,
+    string? RefreshToken = null
 );
+
+public record RefreshTokenRequest(string RefreshToken);
 
 public record CurrentUserDto(
     Guid Id,

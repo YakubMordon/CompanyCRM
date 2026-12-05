@@ -177,8 +177,11 @@ public class MobileSyncService : IMobileSyncService
                 if (mutation.ExpectedUpdatedAt.HasValue && workItem.UpdatedAt > mutation.ExpectedUpdatedAt.Value)
                     return Conflict(mutation, "WorkItem was modified on the server.", workItem.UpdatedAt);
 
-                if (!workItem.CanTransitionKanban())
-                    return Fail(mutation, $"WorkItem cannot transition from status {workItem.Status}.");
+                if (payload.FromStatus.HasValue && workItem.Status != payload.FromStatus.Value)
+                    return Conflict(mutation, $"WorkItem status is {workItem.Status}, expected {payload.FromStatus.Value}.", workItem.UpdatedAt);
+
+                if (!workItem.TryTransitionKanban(payload.Status, out var reason))
+                    return Conflict(mutation, reason ?? $"WorkItem cannot transition from status {workItem.Status}.", workItem.UpdatedAt);
 
                 workItem.Status = payload.Status;
                 workItem.UpdatedAt = DateTimeOffset.UtcNow;
@@ -367,7 +370,7 @@ public class MobileSyncService : IMobileSyncService
     private static MutationApplyResultDto Fail(OfflineMutationDto m, string message) =>
         new(m.MutationId, m.EntityType, m.EntityId, m.Action, "Failed", message);
 
-    private sealed record UpdateWorkItemStatusPayload(WorkItemStatus Status);
+    private sealed record UpdateWorkItemStatusPayload(WorkItemStatus Status, WorkItemStatus? FromStatus = null);
     private sealed record StartTimerPayload(Guid WorkItemId, bool IsBillable = true, string? Notes = null);
     private sealed record StopTimerPayload(string? Notes = null);
     private sealed record LogTimeEntryPayload(Guid WorkItemId, int DurationMinutes, DateOnly? LoggedDate = null, bool IsBillable = true, string? Notes = null);

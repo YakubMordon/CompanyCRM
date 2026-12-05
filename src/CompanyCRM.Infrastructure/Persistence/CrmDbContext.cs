@@ -44,6 +44,7 @@ public class CrmDbContext : DbContext
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
     public DbSet<PushNotificationLog> PushNotificationLogs => Set<PushNotificationLog>();
     public DbSet<MobileMutationReceipt> MobileMutationReceipts => Set<MobileMutationReceipt>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

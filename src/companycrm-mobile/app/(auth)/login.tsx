@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { apiRequest, setAuthToken } from '@/shared/api/client';
+import { apiRequest, setAuthTokens } from '@/shared/api/client';
 import { registerForPushNotificationsAsync, scheduleLocalCutoffReminderAsync } from '@/modules/notifications/pushService';
 import { runFullSync } from '@/modules/mobile-sync/syncEngine';
 
 interface AuthResponse {
   token: string;
+  refreshToken?: string | null;
 }
 
 export default function LoginScreen() {
@@ -23,7 +24,7 @@ export default function LoginScreen() {
         method: 'POST',
         body: body ? JSON.stringify(body) : undefined,
       });
-      await setAuthToken(res.token);
+      await setAuthTokens(res.token, res.refreshToken);
       await registerForPushNotificationsAsync().catch(() => undefined);
       await scheduleLocalCutoffReminderAsync().catch(() => undefined);
       await runFullSync().catch(() => undefined);

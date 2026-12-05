@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { enqueueOfflineMutation } from '@/shared/db/sqliteClient';
+import { generateUuid } from '@/shared/utils/uuid';
 
 export default function PlanningScreen() {
   const [taskTitle, setTaskTitle] = useState('');
@@ -10,11 +11,12 @@ export default function PlanningScreen() {
 
   const handleQueueDailyPlan = async () => {
     const today = new Date().toISOString().slice(0, 10);
-    const mutationId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const mutationId = generateUuid();
+    const planId = generateUuid();
     await enqueueOfflineMutation({
       mutationId,
       entityType: 'DailyPlan',
-      entityId: mutationId,
+      entityId: planId,
       action: 'SubmitDailyPlan',
       payloadJson: JSON.stringify({
         planDate: today,

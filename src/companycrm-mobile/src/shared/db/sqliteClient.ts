@@ -165,12 +165,8 @@ export async function enqueueOfflineMutation(mutation: Omit<OfflineMutation, 'st
   );
 }
 
-export async function getPendingMutations(): Promise<OfflineMutation[]> {
-  const db = await getDb();
-  const rows = await db.getAllAsync<Record<string, unknown>>(
-    `SELECT * FROM offline_mutations WHERE status IN ('Pending', 'Conflict', 'Failed') ORDER BY client_timestamp ASC`
-  );
-  return rows.map((r) => ({
+function mapMutationRow(r: Record<string, unknown>): OfflineMutation {
+  return {
     mutationId: String(r.mutation_id),
     entityType: String(r.entity_type),
     entityId: String(r.entity_id),
@@ -180,12 +176,32 @@ export async function getPendingMutations(): Promise<OfflineMutation[]> {
     expectedUpdatedAt: r.expected_updated_at ? String(r.expected_updated_at) : null,
     status: String(r.status) as OfflineMutation['status'],
     errorMessage: r.error_message ? String(r.error_message) : null,
-  }));
+  };
+}
+
+export async function getPendingMutations(): Promise<OfflineMutation[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<Record<string, unknown>>(
+    `SELECT * FROM offline_mutations WHERE status = 'Pending' ORDER BY client_timestamp ASC`
+  );
+  return rows.map(mapMutationRow);
+}
+
+export async function getAllOutboxMutations(): Promise<OfflineMutation[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<Record<string, unknown>>(
+    `SELECT * FROM offline_mutations ORDER BY client_timestamp ASC`
+  );
+  return rows.map(mapMutationRow);
 }
 
 export async function removeMutation(mutationId: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM offline_mutations WHERE mutation_id = ?', [mutationId]);
+}
+
+export async function discardMutation(mutationId: string): Promise<void> {
+  await removeMutation(mutationId);
 }
 
 export async function markMutationStatus(

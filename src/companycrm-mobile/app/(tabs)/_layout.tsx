@@ -1,9 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
+import { SyncStatusBanner } from '@/modules/mobile-sync/SyncStatusBanner';
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: true, tabBarActiveTintColor: '#1976d2' }}>
+    <View style={{ flex: 1 }}>
+      <SyncStatusBanner />
+      <Tabs screenOptions={{ headerShown: true, tabBarActiveTintColor: '#1976d2' }}>
       <Tabs.Screen
         name="work-items"
         options={{
@@ -31,6 +35,7 @@ export default function TabsLayout() {
           ),
         }}
       />
-    </Tabs>
+      </Tabs>
+    </View>
   );
 }
