@@ -10,11 +10,16 @@ public class AuthController : ControllerBase
 {
     private readonly IEmployeeRepository _employeeRepository;
     private readonly ITokenService _tokenService;
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(IEmployeeRepository employeeRepository, ITokenService tokenService)
+    public AuthController(
+        IEmployeeRepository employeeRepository,
+        ITokenService tokenService,
+        ILogger<AuthController> logger)
     {
         _employeeRepository = employeeRepository;
         _tokenService = tokenService;
+        _logger = logger;
     }
 
     [HttpPost("login")]
@@ -31,6 +36,7 @@ public class AuthController : ControllerBase
 
         if (employee == null)
         {
+            _logger.LogWarning("Failed login attempt for email {Email}", normalizedEmail);
             return Unauthorized(new { message = "Invalid email or credentials." });
         }
 
@@ -38,6 +44,7 @@ public class AuthController : ControllerBase
         var permissions = GetPermissionsForRole(employee.Role);
         var userDto = MapProfile(employee);
 
+        _logger.LogInformation("User {EmployeeId} ({Email}) authenticated with role {Role}", employee.Id, employee.Email, employee.Role);
         return Ok(new AuthResponseDto(token, expiresAt, userDto, employee.Role.ToString(), permissions));
     }
 

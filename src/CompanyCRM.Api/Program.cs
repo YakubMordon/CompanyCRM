@@ -38,6 +38,17 @@ var builder = WebApplication.CreateBuilder(args);
 // 1. Aspire Service Defaults (OpenTelemetry, HealthChecks, HTTP Resilience)
 builder.AddServiceDefaults();
 
+// 1b. Global Error Handling & RFC 7807 ProblemDetails (integrated with OpenTelemetry TraceId)
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions["traceId"] ??=
+            System.Diagnostics.Activity.Current?.Id ?? context.HttpContext.TraceIdentifier;
+    };
+});
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 // 2. Controllers & JSON Options
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
@@ -143,8 +154,11 @@ var app = builder.Build();
 
 // 10. Database Creation & Demo Data Seeding on Startup
 await DatabaseSeeder.SeedDemoDataAsync(app.Services);
+app.Logger.LogInformation("Database initialization and demo seeding completed.");
 
 // 11. Middleware Pipeline
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -162,6 +176,7 @@ app.UseCors("Frontend");
 
 app.UseAuthentication();
 app.UseMiddleware<TenantResolutionMiddleware>();
+app.UseMiddleware<RequestContextLoggingMiddleware>();
 app.UseAuthorization();
 
 // 12. Hangfire Dashboard & Recurring Jobs

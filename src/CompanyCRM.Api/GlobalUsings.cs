@@ -58,3 +58,4 @@ global using CompanyCRM.Api.Shared.Security;
 global using CompanyCRM.Api.Modules.Identity.Services;
 global using CompanyCRM.Api.Modules.Identity.Middleware;
 global using CompanyCRM.Api.Modules.Notifications.Hubs;
+global using CompanyCRM.Api.Shared.Middleware;

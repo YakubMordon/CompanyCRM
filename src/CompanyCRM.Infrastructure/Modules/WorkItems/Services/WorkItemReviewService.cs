@@ -1,5 +1,7 @@
 using CompanyCRM.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CompanyCRM.Infrastructure.Modules.WorkItems.Services;
 
@@ -9,17 +11,20 @@ public class WorkItemReviewService : IWorkItemReviewService
     private readonly IEmailNotificationService _emailNotificationService;
     private readonly ISyncOrchestratorService _syncOrchestrator;
     private readonly IChatWebhookNotificationService? _chatWebhookService;
+    private readonly ILogger<WorkItemReviewService> _logger;
 
     public WorkItemReviewService(
         CrmDbContext dbContext,
         IEmailNotificationService emailNotificationService,
         ISyncOrchestratorService syncOrchestrator,
-        IChatWebhookNotificationService? chatWebhookService = null)
+        IChatWebhookNotificationService? chatWebhookService = null,
+        ILogger<WorkItemReviewService>? logger = null)
     {
         _dbContext = dbContext;
         _emailNotificationService = emailNotificationService;
         _syncOrchestrator = syncOrchestrator;
         _chatWebhookService = chatWebhookService;
+        _logger = logger ?? NullLogger<WorkItemReviewService>.Instance;
     }
 
     public async Task<WorkItemDto> AssignReviewerAsync(Guid workItemId, Guid reviewerId, CancellationToken ct = default)
@@ -33,7 +38,9 @@ public class WorkItemReviewService : IWorkItemReviewService
             ?? throw new KeyNotFoundException($"Work item {workItemId} not found");
 
         var reviewer = await _dbContext.Employees.FindAsync(new object[] { reviewerId }, ct)
-            ?? throw new KeyNotFoundException($"Reviewer employee {reviewerId} not found");
+            ?? throw new KeyNotFoundException($"Reviewer {reviewerId} not found");
+
+        _logger.LogInformation("Assigning reviewer {ReviewerId} to work item {WorkItemId}", reviewerId, workItemId);
 
         item.AssignReviewer(reviewerId);
         item.Reviewer = reviewer;
