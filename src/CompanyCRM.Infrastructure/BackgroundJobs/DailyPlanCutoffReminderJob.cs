@@ -41,6 +41,7 @@ public class DailyPlanCutoffReminderJob : IPlanningCutoffJob
         var dbContext = scope.ServiceProvider.GetRequiredService<CrmDbContext>();
         var emailService = scope.ServiceProvider.GetRequiredService<IEmailNotificationService>();
         var chatWebhookService = scope.ServiceProvider.GetService<IChatWebhookNotificationService>();
+        var pushNotificationService = scope.ServiceProvider.GetService<IPushNotificationService>();
 
         // 1. Retrieve Cutoff Config (project-specific override if requested, falling back to global ProjectId == null)
         PlanningCutoffConfig? config = null;
@@ -245,6 +246,16 @@ public class DailyPlanCutoffReminderJob : IPlanningCutoffJob
                             localDate,
                             config.CutoffTimeLocal,
                             projectId,
+                            ct);
+                    }
+
+                    if (pushNotificationService != null)
+                    {
+                        await pushNotificationService.SendCutoffReminderPushAsync(
+                            employee.Id,
+                            employee.FullName,
+                            localDate,
+                            config.CutoffTimeLocal,
                             ct);
                     }
                 }

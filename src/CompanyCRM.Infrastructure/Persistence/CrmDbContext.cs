@@ -30,6 +30,9 @@ public class CrmDbContext : DbContext
     public DbSet<ClientRetainer> ClientRetainers => Set<ClientRetainer>();
     public DbSet<BudgetOverageAlertLog> BudgetOverageAlertLogs => Set<BudgetOverageAlertLog>();
     public DbSet<AiStandupBriefing> AiStandupBriefings => Set<AiStandupBriefing>();
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<PushNotificationLog> PushNotificationLogs => Set<PushNotificationLog>();
+    public DbSet<MobileMutationReceipt> MobileMutationReceipts => Set<MobileMutationReceipt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -108,13 +108,21 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISprintRetrospectiveService, SprintRetrospectiveService>();
         services.AddScoped<ICapacityBalancerService, CapacityBalancerService>();
 
-        // 7. Email Notifications (MailKit with MailPit SMTP & In-App DB log) & Chat Webhooks (Slack / Teams)
+        // 7. Email Notifications (MailKit with MailPit SMTP & In-App DB log), Chat Webhooks, & Mobile Push
         services.AddScoped<IEmailNotificationService, MailKitEmailNotificationService>();
         services.AddHttpClient<SlackTeamsWebhookNotificationService>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(15);
         });
         services.AddScoped<IChatWebhookNotificationService>(sp => sp.GetRequiredService<SlackTeamsWebhookNotificationService>());
+
+        services.AddSingleton<PushNotificationSimulator>();
+        services.AddHttpClient<PushNotificationService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
+        services.AddScoped<IPushNotificationService>(sp => sp.GetRequiredService<PushNotificationService>());
+        services.AddScoped<IMobileSyncService, MobileSyncService>();
 
         // 8. Background Jobs & Hangfire Configuration
         services.AddScoped<IPlanningCutoffJob, DailyPlanCutoffReminderJob>();
