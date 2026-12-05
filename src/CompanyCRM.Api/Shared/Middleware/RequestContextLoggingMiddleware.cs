@@ -7,26 +7,17 @@ namespace CompanyCRM.Api.Shared.Middleware;
 /// Enriches every HTTP request with a structured <see cref="ILogger"/> scope containing
 /// tenant and user context, and logs request completion with elapsed duration for Aspire Structured Logs.
 /// </summary>
-public sealed class RequestContextLoggingMiddleware
+public sealed class RequestContextLoggingMiddleware(
+    RequestDelegate next,
+    ILogger<RequestContextLoggingMiddleware> logger)
 {
-    private readonly RequestDelegate _next;
-    private readonly ILogger<RequestContextLoggingMiddleware> _logger;
-
-    public RequestContextLoggingMiddleware(
-        RequestDelegate next,
-        ILogger<RequestContextLoggingMiddleware> logger)
-    {
-        _next = next;
-        _logger = logger;
-    }
-
     public async Task InvokeAsync(HttpContext context, ITenantContext tenantContext)
     {
         var path = context.Request.Path.Value ?? string.Empty;
         if (path.Equals("/health", StringComparison.OrdinalIgnoreCase) ||
             path.Equals("/alive", StringComparison.OrdinalIgnoreCase))
         {
-            await _next(context);
+            await next(context);
             return;
         }
 
@@ -41,16 +32,16 @@ public sealed class RequestContextLoggingMiddleware
             ["UserRole"] = userRole
         };
 
-        using (_logger.BeginScope(scopeState))
+        using (logger.BeginScope(scopeState))
         {
             var start = Stopwatch.GetTimestamp();
-            await _next(context);
+            await next(context);
             var elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             var statusCode = context.Response.StatusCode;
 
             if (statusCode >= StatusCodes.Status500InternalServerError)
             {
-                _logger.LogError(
+                logger.LogError(
                     "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMs:0.0} ms",
                     context.Request.Method,
                     path,
@@ -59,7 +50,7 @@ public sealed class RequestContextLoggingMiddleware
             }
             else if (statusCode >= StatusCodes.Status400BadRequest)
             {
-                _logger.LogWarning(
+                logger.LogWarning(
                     "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMs:0.0} ms",
                     context.Request.Method,
                     path,
@@ -68,7 +59,7 @@ public sealed class RequestContextLoggingMiddleware
             }
             else
             {
-                _logger.LogInformation(
+                logger.LogInformation(
                     "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMs:0.0} ms",
                     context.Request.Method,
                     path,
