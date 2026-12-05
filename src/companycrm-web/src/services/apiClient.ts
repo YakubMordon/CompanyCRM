@@ -70,6 +70,11 @@ export async function apiClient<T = any>(config: RequestConfig): Promise<ApiResp
     headers['Authorization'] = `Bearer ${token}`;
   }
 
+  const tenantSlug = localStorage.getItem('tenant_slug');
+  if (tenantSlug && !headers['X-Tenant-Slug']) {
+    headers['X-Tenant-Slug'] = tenantSlug;
+  }
+
   const method = (config.method || 'GET').toUpperCase();
   let body: BodyInit | undefined;
   if (config.data !== undefined && method !== 'GET' && method !== 'HEAD') {

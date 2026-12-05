@@ -170,3 +170,24 @@ public enum WeeklyPlanStatus
     Completed = 2,
     Approved = 3
 }
+
+/// <summary>
+/// SaaS subscription tier for an organization/tenant.
+/// </summary>
+public enum TenantPlanTier
+{
+    Free = 0,
+    Pro = 1,
+    Enterprise = 2
+}
+
+/// <summary>
+/// Enterprise Single Sign-On provider types supported via Keycloak Identity Brokering or built-in simulator.
+/// </summary>
+public enum SsoProviderType
+{
+    Oidc = 0,
+    Saml2 = 1,
+    Okta = 2,
+    EntraId = 3
+}

@@ -55,7 +55,8 @@ public class TokenService : ITokenService
             new(ClaimTypes.Role, role.ToString()),
             new("role", role.ToString()),
             new("department", department ?? string.Empty),
-            new("jobTitle", jobTitle ?? string.Empty)
+            new("jobTitle", jobTitle ?? string.Empty),
+            new("tenant_id", Organization.DefaultTenantId.ToString())
         };
 
         var tokenDescriptor = new SecurityTokenDescriptor

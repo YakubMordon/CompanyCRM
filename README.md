@@ -306,10 +306,10 @@ The following strategic initiatives represent the planned evolution of CompanyCR
   ├── ✅ Local SQLite Caching for Field Technicians
   └── ✅ Mobile Push Notifications for Daily Planning Cutoffs
 
-  [Phase 5: Multi-Tenant Enterprise Tier]
-  ├── Organization & Tenant Isolation with Custom Domains
-  ├── Enterprise SSO (SAML 2.0, Okta, Microsoft Entra ID)
-  └── Customizable Workflow State Machine Builder
+  [Phase 5: Multi-Tenant Enterprise Tier] ✅
+  ├── ✅ Organization & Tenant Isolation with Custom Domains
+  ├── ✅ Enterprise SSO (Keycloak / SAML 2.0, Okta, Microsoft Entra ID)
+  └── ✅ Customizable Workflow State Machine Builder
 ```
 
 ### Detailed Milestone Breakdown
@@ -331,9 +331,10 @@ The following strategic initiatives represent the planned evolution of CompanyCR
   - ✅ Delivered a cross-platform React Native (Expo) mobile application in `src/companycrm-mobile` for remote and field engineers.
   - ✅ Leveraged an offline `expo-sqlite` store with an idempotent offline mutation queue and delta sync (`/api/mobile/sync/pull`, `/api/mobile/sync/push`) plus Expo/Web Push cutoff notifications (`/api/notifications/push/*`) with a built-in simulator.
 
-- **Phase 5: Enterprise Multi-Tenancy & Identity**
-  - Introduce database-per-tenant or discriminator multi-tenancy for SaaS commercialization.
-  - Support enterprise single sign-on (SSO) via SAML 2.0, Okta, and Azure Active Directory (Microsoft Entra ID).
+- **Phase 5: Enterprise Multi-Tenancy & Identity** ✅
+  - ✅ Implemented discriminator-based multi-tenancy (`ITenantScoped` + EF Core global query filters) with `Organization` management, custom domain DNS verification, and `TenantResolutionMiddleware`.
+  - ✅ Integrated **Keycloak 26.0** (Apache 2.0) in `.NET Aspire` (`CompanyCRM.AppHost`) with a pre-configured `companycrm` realm and `DualModeIdentityBrokerService` (live Keycloak OIDC/SAML 2.0/Okta/Entra ID brokering with automatic in-memory simulator fallback).
+  - ✅ Built a Customizable Workflow State Machine Builder (`WorkflowDefinition`, `WorkflowState`, `WorkflowTransition`) with role-guarded transitions and an `/enterprise` admin portal in `companycrm-web`.
 
 ---
 

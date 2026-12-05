@@ -15,6 +15,7 @@ import { UserProfilePage } from './pages/UserProfilePage';
 import { PlanningPage } from './pages/PlanningPage';
 import { ManagementPortalPage } from './pages/ManagementPortalPage';
 import { AiOperationsPage } from './pages/AiOperationsPage';
+import { EnterpriseSettingsPage } from './pages/EnterpriseSettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -90,6 +91,14 @@ export const App: React.FC = () => {
                       element={
                         <ProtectedRoute path="/ai-operations">
                           <AiOperationsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="enterprise"
+                      element={
+                        <ProtectedRoute path="/management">
+                          <EnterpriseSettingsPage />
                         </ProtectedRoute>
                       }
                     />

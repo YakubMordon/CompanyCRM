@@ -167,6 +167,7 @@ app.UseRouting();
 app.UseCors("Frontend");
 
 app.UseAuthentication();
+app.UseMiddleware<CompanyCRM.Api.Middleware.TenantResolutionMiddleware>();
 app.UseAuthorization();
 
 // 12. Hangfire Dashboard & Recurring Jobs

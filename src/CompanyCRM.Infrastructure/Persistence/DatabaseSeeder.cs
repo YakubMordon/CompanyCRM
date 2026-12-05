@@ -27,6 +27,38 @@ public class DatabaseSeeder
 
         _logger.LogInformation("Beginning database seeding with demo data...");
 
+        // 0. Default Organization (Tenant) & Enterprise SSO + Workflow Seed
+        if (!await _context.Organizations.AnyAsync(o => o.Id == Organization.DefaultTenantId, ct))
+        {
+            _context.Organizations.Add(new Organization
+            {
+                Id = Organization.DefaultTenantId,
+                Name = "CompanyCRM Demo Corp",
+                Slug = "default",
+                CustomDomain = "demo.companycrm.local",
+                IsCustomDomainVerified = true,
+                DomainVerificationToken = "companycrm-verify=demo-verified",
+                IsActive = true,
+                PlanTier = TenantPlanTier.Enterprise
+            });
+
+            _context.TenantSsoConfigs.Add(new TenantSsoConfig
+            {
+                TenantId = Organization.DefaultTenantId,
+                ProviderType = SsoProviderType.Okta,
+                DisplayName = "Okta Enterprise SSO (Demo)",
+                KeycloakIdpAlias = "okta-demo",
+                AuthorityOrEntityId = "https://dev-demo.okta.com/oauth2/default",
+                ClientId = "companycrm-okta-client",
+                IsEnabled = true,
+                IsSimulatedMode = true
+            });
+
+            _context.WorkflowDefinitions.Add(
+                Services.WorkflowEngineService.BuildDefaultWorkflowEntity(
+                    Organization.DefaultTenantId, null, "Default Enterprise Workflow"));
+        }
+
         // 1. Employees (6 Real-World Personas)
         var eleanor = new Employee
         {

@@ -3,13 +3,14 @@ using CompanyCRM.Domain.Enums;
 
 namespace CompanyCRM.Domain.Entities;
 
-public class Employee : BaseEntity<Guid>
+public class Employee : BaseEntity<Guid>, ITenantScoped
 {
     public Employee()
     {
         Id = Guid.NewGuid();
     }
 
+    public Guid TenantId { get; set; }
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; }

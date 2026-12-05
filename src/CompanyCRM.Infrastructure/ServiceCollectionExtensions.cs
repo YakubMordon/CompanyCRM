@@ -124,6 +124,16 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPushNotificationService>(sp => sp.GetRequiredService<PushNotificationService>());
         services.AddScoped<IMobileSyncService, MobileSyncService>();
 
+        // 7b. Multi-Tenancy, Enterprise SSO (Keycloak + Simulator), & Workflow Engine (Phase 5)
+        services.AddScoped<ITenantContext, TenantContext>();
+        services.AddScoped<SimulatedIdentityBrokerService>();
+        services.AddHttpClient<Identity.KeycloakIdentityBrokerService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
+        services.AddScoped<IIdentityBrokerService, Identity.DualModeIdentityBrokerService>();
+        services.AddScoped<IWorkflowEngineService, WorkflowEngineService>();
+
         // 8. Background Jobs & Hangfire Configuration
         services.AddScoped<IPlanningCutoffJob, DailyPlanCutoffReminderJob>();
         services.AddScoped<DailyPlanCutoffReminderJob>();

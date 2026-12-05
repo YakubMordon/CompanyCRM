@@ -3,13 +3,14 @@ using CompanyCRM.Domain.Enums;
 
 namespace CompanyCRM.Domain.Entities;
 
-public class Project : BaseEntity<Guid>
+public class Project : BaseEntity<Guid>, ITenantScoped
 {
     public Project()
     {
         Id = Guid.NewGuid();
     }
 
+    public Guid TenantId { get; set; }
     public string Code { get; set; } = string.Empty; // e.g., "CRM", "PRJ"
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }

@@ -1,3 +1,6 @@
+using System.Linq.Expressions;
+using CompanyCRM.Application.Interfaces;
+using CompanyCRM.Domain.Common;
 using CompanyCRM.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -5,10 +8,21 @@ namespace CompanyCRM.Infrastructure.Persistence;
 
 public class CrmDbContext : DbContext
 {
-    public CrmDbContext(DbContextOptions<CrmDbContext> options)
+    private readonly ITenantContext? _tenantContext;
+
+    public CrmDbContext(DbContextOptions<CrmDbContext> options, ITenantContext? tenantContext = null)
         : base(options)
     {
+        _tenantContext = tenantContext;
     }
+
+    private Guid CurrentTenantId => _tenantContext?.TenantId ?? Organization.DefaultTenantId;
+
+    public DbSet<Organization> Organizations => Set<Organization>();
+    public DbSet<TenantSsoConfig> TenantSsoConfigs => Set<TenantSsoConfig>();
+    public DbSet<WorkflowDefinition> WorkflowDefinitions => Set<WorkflowDefinition>();
+    public DbSet<WorkflowState> WorkflowStates => Set<WorkflowState>();
+    public DbSet<WorkflowTransition> WorkflowTransitions => Set<WorkflowTransition>();
 
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
@@ -38,5 +52,53 @@ public class CrmDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CrmDbContext).Assembly);
+
+        modelBuilder.Entity<Organization>(b =>
+        {
+            b.HasIndex(o => o.Slug).IsUnique();
+            b.HasIndex(o => o.CustomDomain).IsUnique();
+        });
+
+        modelBuilder.Entity<WorkflowTransition>(b =>
+        {
+            b.HasOne(t => t.FromState)
+                .WithMany()
+                .HasForeignKey(t => t.FromStateId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            b.HasOne(t => t.ToState)
+                .WithMany()
+                .HasForeignKey(t => t.ToStateId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Apply global tenant isolation filter to all ITenantScoped entities
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (typeof(ITenantScoped).IsAssignableFrom(entityType.ClrType))
+            {
+                var parameter = Expression.Parameter(entityType.ClrType, "e");
+                var tenantIdProp = Expression.Property(parameter, nameof(ITenantScoped.TenantId));
+                var currentTenantExpr = Expression.Property(Expression.Constant(this), nameof(CurrentTenantId));
+                var equals = Expression.Equal(tenantIdProp, currentTenantExpr);
+                var lambda = Expression.Lambda(equals, parameter);
+
+                modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
+            }
+        }
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var tenantId = CurrentTenantId;
+        foreach (var entry in ChangeTracker.Entries<ITenantScoped>())
+        {
+            if (entry.State == EntityState.Added && entry.Entity.TenantId == Guid.Empty)
+            {
+                entry.Entity.TenantId = tenantId;
+            }
+        }
+
+        return base.SaveChangesAsync(cancellationToken);
     }
 }

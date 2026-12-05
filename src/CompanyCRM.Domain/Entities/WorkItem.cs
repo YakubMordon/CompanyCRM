@@ -3,13 +3,14 @@ using CompanyCRM.Domain.Enums;
 
 namespace CompanyCRM.Domain.Entities;
 
-public class WorkItem : BaseEntity<Guid>
+public class WorkItem : BaseEntity<Guid>, ITenantScoped
 {
     public WorkItem()
     {
         Id = Guid.NewGuid();
     }
 
+    public Guid TenantId { get; set; }
     public Guid ProjectId { get; set; }
     public Project Project { get; set; } = null!;
 
@@ -19,6 +20,8 @@ public class WorkItem : BaseEntity<Guid>
 
     public WorkItemType Type { get; set; } = WorkItemType.Task;
     public WorkItemStatus Status { get; set; } = WorkItemStatus.Backlog;
+    public Guid? WorkflowStateId { get; set; }
+    public WorkflowState? WorkflowState { get; set; }
     public WorkItemPriority Priority { get; set; } = WorkItemPriority.Medium;
 
     public decimal EstimatedHours { get; set; } = 0.0m;
