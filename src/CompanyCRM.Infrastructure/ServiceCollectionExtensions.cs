@@ -1,10 +1,4 @@
-using CompanyCRM.Application.Interfaces;
-using CompanyCRM.Infrastructure.BackgroundJobs;
-using CompanyCRM.Infrastructure.Email;
-using CompanyCRM.Infrastructure.ExternalSync;
-using CompanyCRM.Infrastructure.Identity;
 using CompanyCRM.Infrastructure.Persistence;
-using CompanyCRM.Infrastructure.Services;
 using Hangfire;
 using Hangfire.MemoryStorage;
 using Microsoft.EntityFrameworkCore;
@@ -48,10 +42,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DatabaseSeeder>();
 
         // Repositories
-        services.AddScoped<IEmployeeRepository, Persistence.Repositories.EmployeeRepository>();
-        services.AddScoped<IProjectRepository, Persistence.Repositories.ProjectRepository>();
-        services.AddScoped<IWorkItemRepository, Persistence.Repositories.WorkItemRepository>();
-        services.AddScoped<IPlanningRepository, Persistence.Repositories.PlanningRepository>();
+        services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+        services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<IWorkItemRepository, WorkItemRepository>();
+        services.AddScoped<IPlanningRepository, PlanningRepository>();
 
         // 3. External Issue Tracker Integrations & Simulators (Azure DevOps, Jira, GitHub)
         services.AddSingleton<AzureDevOpsSimulator>();
@@ -100,11 +94,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRetainerService, RetainerService>();
 
         // 6b. AI-Assisted Operations (Phase 3)
-        services.AddHttpClient<Ai.OpenAiCompatibleLlmClient>(client =>
+        services.AddHttpClient<OpenAiCompatibleLlmClient>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(30);
         });
-        services.AddScoped<ILlmClient>(sp => sp.GetRequiredService<Ai.OpenAiCompatibleLlmClient>());
+        services.AddScoped<ILlmClient>(sp => sp.GetRequiredService<OpenAiCompatibleLlmClient>());
         services.AddScoped<IStandupAggregatorService, StandupAggregatorService>();
         services.AddScoped<ISprintRetrospectiveService, SprintRetrospectiveService>();
         services.AddScoped<ICapacityBalancerService, CapacityBalancerService>();
@@ -128,11 +122,11 @@ public static class ServiceCollectionExtensions
         // 7b. Multi-Tenancy, Enterprise SSO (Keycloak + Simulator), & Workflow Engine (Phase 5)
         services.AddScoped<ITenantContext, TenantContext>();
         services.AddScoped<SimulatedIdentityBrokerService>();
-        services.AddHttpClient<Identity.KeycloakIdentityBrokerService>(client =>
+        services.AddHttpClient<KeycloakIdentityBrokerService>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(15);
         });
-        services.AddScoped<IIdentityBrokerService, Identity.DualModeIdentityBrokerService>();
+        services.AddScoped<IIdentityBrokerService, DualModeIdentityBrokerService>();
         services.AddScoped<IWorkflowEngineService, WorkflowEngineService>();
 
         // 8. Background Jobs & Hangfire Configuration

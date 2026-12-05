@@ -1,5 +1,3 @@
-using CompanyCRM.Domain.Entities;
-using CompanyCRM.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -55,7 +53,7 @@ public class DatabaseSeeder
             });
 
             _context.WorkflowDefinitions.Add(
-                Services.WorkflowEngineService.BuildDefaultWorkflowEntity(
+                WorkflowEngineService.BuildDefaultWorkflowEntity(
                     Organization.DefaultTenantId, null, "Default Enterprise Workflow"));
         }
 

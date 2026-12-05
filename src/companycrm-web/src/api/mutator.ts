@@ -1,4 +1,4 @@
-import apiClient, { RequestConfig } from '../services/apiClient';
+import apiClient, { RequestConfig } from '@/shared/api/apiClient';
 
 export type AxiosRequestConfig = RequestConfig;
 

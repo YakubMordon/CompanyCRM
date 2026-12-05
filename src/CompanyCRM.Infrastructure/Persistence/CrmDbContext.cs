@@ -1,7 +1,4 @@
 using System.Linq.Expressions;
-using CompanyCRM.Application.Interfaces;
-using CompanyCRM.Domain.Common;
-using CompanyCRM.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace CompanyCRM.Infrastructure.Persistence;

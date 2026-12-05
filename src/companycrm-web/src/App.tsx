@@ -1,21 +1,21 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AppThemeProvider } from './contexts/ThemeContext';
-import { AuthProvider } from './contexts/AuthContext';
-import { ProjectProvider } from './contexts/ProjectContext';
-import { SignalRProvider } from './contexts/SignalRContext';
-import { AppShell } from './components/layout/AppShell';
-import { ProtectedRoute } from './components/common/ProtectedRoute';
-import { WorkspacePage } from './pages/WorkspacePage';
-import { ReviewQueuePage } from './pages/ReviewQueuePage';
-import { ExternalSyncPage } from './pages/ExternalSyncPage';
-import { EmployeesDirectoryPage } from './pages/EmployeesDirectoryPage';
-import { UserProfilePage } from './pages/UserProfilePage';
-import { PlanningPage } from './pages/PlanningPage';
-import { ManagementPortalPage } from './pages/ManagementPortalPage';
-import { AiOperationsPage } from './pages/AiOperationsPage';
-import { EnterpriseSettingsPage } from './pages/EnterpriseSettingsPage';
+import { AppThemeProvider } from '@/shared/contexts/ThemeContext';
+import { AuthProvider } from '@/shared/contexts/AuthContext';
+import { ProjectProvider } from '@/shared/contexts/ProjectContext';
+import { SignalRProvider } from '@/shared/contexts/SignalRContext';
+import { AppShell } from '@/shared/layout/AppShell';
+import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
+import { WorkspacePage } from '@/modules/work-items/pages/WorkspacePage';
+import { ReviewQueuePage } from '@/modules/work-items/pages/ReviewQueuePage';
+import { ExternalSyncPage } from '@/modules/external-sync/pages/ExternalSyncPage';
+import { EmployeesDirectoryPage } from '@/modules/employees/pages/EmployeesDirectoryPage';
+import { UserProfilePage } from '@/modules/employees/pages/UserProfilePage';
+import { PlanningPage } from '@/modules/planning/pages/PlanningPage';
+import { ManagementPortalPage } from '@/modules/billing/pages/ManagementPortalPage';
+import { AiOperationsPage } from '@/modules/ai-operations/pages/AiOperationsPage';
+import { EnterpriseSettingsPage } from '@/modules/identity/pages/EnterpriseSettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -1,10 +1,10 @@
 import NetInfo from '@react-native-community/netinfo';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { apiRequest } from '../../src/api/client';
-import { getPendingMutations } from '../../src/db/sqliteClient';
-import { runFullSync } from '../../src/sync/syncEngine';
-import type { OfflineMutation } from '../../src/types/models';
+import { apiRequest } from '@/shared/api/client';
+import { getPendingMutations } from '@/shared/db/sqliteClient';
+import { runFullSync } from '@/modules/mobile-sync/syncEngine';
+import type { OfflineMutation } from '@/shared/types/models';
 
 export default function SyncScreen() {
   const [isOnline, setIsOnline] = useState(true);

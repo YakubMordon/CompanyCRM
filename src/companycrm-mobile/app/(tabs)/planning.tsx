@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { enqueueOfflineMutation } from '../../src/db/sqliteClient';
+import { enqueueOfflineMutation } from '@/shared/db/sqliteClient';
 
 export default function PlanningScreen() {
   const [taskTitle, setTaskTitle] = useState('');

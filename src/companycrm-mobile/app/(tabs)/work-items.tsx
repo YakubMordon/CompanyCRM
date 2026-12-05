@@ -1,9 +1,9 @@
 import { FlashList } from '@shopify/flash-list';
 import { memo, useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { enqueueOfflineMutation, getCachedWorkItems } from '../../src/db/sqliteClient';
-import { runFullSync } from '../../src/sync/syncEngine';
-import type { MobileWorkItem } from '../../src/types/models';
+import { enqueueOfflineMutation, getCachedWorkItems } from '@/shared/db/sqliteClient';
+import { runFullSync } from '@/modules/mobile-sync/syncEngine';
+import type { MobileWorkItem } from '@/shared/types/models';
 
 const WorkItemCard = memo(function WorkItemCard({
   item,

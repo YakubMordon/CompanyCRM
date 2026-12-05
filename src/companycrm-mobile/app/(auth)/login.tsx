@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { apiRequest, setAuthToken } from '../../src/api/client';
-import { registerForPushNotificationsAsync, scheduleLocalCutoffReminderAsync } from '../../src/notifications/pushService';
-import { runFullSync } from '../../src/sync/syncEngine';
+import { apiRequest, setAuthToken } from '@/shared/api/client';
+import { registerForPushNotificationsAsync, scheduleLocalCutoffReminderAsync } from '@/modules/notifications/pushService';
+import { runFullSync } from '@/modules/mobile-sync/syncEngine';
 
 interface AuthResponse {
   token: string;

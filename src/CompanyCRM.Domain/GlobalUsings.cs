@@ -1,0 +1,14 @@
+global using CompanyCRM.Domain.Shared.Common;
+global using CompanyCRM.Domain.Shared.Enums;
+global using CompanyCRM.Domain.Modules.Identity.Entities;
+global using CompanyCRM.Domain.Modules.Employees.Entities;
+global using CompanyCRM.Domain.Modules.Projects.Entities;
+global using CompanyCRM.Domain.Modules.Projects.ValueObjects;
+global using CompanyCRM.Domain.Modules.WorkItems.Entities;
+global using CompanyCRM.Domain.Modules.Planning.Entities;
+global using CompanyCRM.Domain.Modules.Billing.Entities;
+global using CompanyCRM.Domain.Modules.Billing.ValueObjects;
+global using CompanyCRM.Domain.Modules.ExternalSync.Entities;
+global using CompanyCRM.Domain.Modules.Notifications.Entities;
+global using CompanyCRM.Domain.Modules.AiOperations.Entities;
+global using CompanyCRM.Domain.Modules.MobileSync.Entities;

@@ -1,13 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
-using CompanyCRM.Api.Hubs;
-using CompanyCRM.Api.Security;
-using CompanyCRM.Api.Services;
-using CompanyCRM.Domain.Enums;
 using CompanyCRM.Infrastructure;
-using CompanyCRM.Infrastructure.BackgroundJobs;
-using CompanyCRM.Infrastructure.Persistence;
 using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -167,7 +161,7 @@ app.UseRouting();
 app.UseCors("Frontend");
 
 app.UseAuthentication();
-app.UseMiddleware<CompanyCRM.Api.Middleware.TenantResolutionMiddleware>();
+app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseAuthorization();
 
 // 12. Hangfire Dashboard & Recurring Jobs
