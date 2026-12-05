@@ -59,6 +59,30 @@ export const getDesignTokens = (mode: 'light' | 'dark'): ThemeOptions => ({
     },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        '*': {
+          scrollbarWidth: 'thin',
+          scrollbarColor:
+            mode === 'dark' ? '#475569 #0f172a' : '#cbd5e1 #f8fafc',
+        },
+        '*::-webkit-scrollbar': {
+          width: '8px',
+          height: '8px',
+        },
+        '*::-webkit-scrollbar-track': {
+          backgroundColor: mode === 'dark' ? '#0f172a' : '#f8fafc',
+        },
+        '*::-webkit-scrollbar-thumb': {
+          backgroundColor: mode === 'dark' ? '#475569' : '#cbd5e1',
+          borderRadius: '4px',
+          border: `2px solid ${mode === 'dark' ? '#0f172a' : '#f8fafc'}`,
+        },
+        '*::-webkit-scrollbar-thumb:hover': {
+          backgroundColor: mode === 'dark' ? '#64748b' : '#94a3b8',
+        },
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {

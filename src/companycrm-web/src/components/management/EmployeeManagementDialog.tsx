@@ -120,6 +120,33 @@ export const EmployeeManagementDialog: React.FC<EmployeeManagementDialogProps> =
     }
   };
 
+  const handleAnnualSalaryChange = (val: string) => {
+    setAnnualBaseSalary(val);
+    const salary = Number(val);
+    const capacity = Number(weeklyCapacityHours) || 40;
+    if (!Number.isNaN(salary) && salary >= 0 && capacity > 0) {
+      setHourlyCostRate(parseFloat((salary / (capacity * 52)).toFixed(2)));
+    }
+  };
+
+  const handleHourlyCostRateChange = (val: string) => {
+    setHourlyCostRate(val);
+    const rate = Number(val);
+    const capacity = Number(weeklyCapacityHours) || 40;
+    if (!Number.isNaN(rate) && rate >= 0 && capacity > 0) {
+      setAnnualBaseSalary(parseFloat((rate * capacity * 52).toFixed(2)));
+    }
+  };
+
+  const handleWeeklyCapacityChange = (val: string) => {
+    setWeeklyCapacityHours(val);
+    const capacity = Number(val);
+    const rate = Number(hourlyCostRate);
+    if (!Number.isNaN(capacity) && capacity > 0 && !Number.isNaN(rate) && rate >= 0) {
+      setAnnualBaseSalary(parseFloat((rate * capacity * 52).toFixed(2)));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError(null);
@@ -294,7 +321,7 @@ export const EmployeeManagementDialog: React.FC<EmployeeManagementDialogProps> =
                 fullWidth
                 required
                 value={annualBaseSalary}
-                onChange={(e) => setAnnualBaseSalary(e.target.value)}
+                onChange={(e) => handleAnnualSalaryChange(e.target.value)}
                 InputProps={{
                   startAdornment: <InputAdornment position="start">$</InputAdornment>,
                 }}
@@ -310,7 +337,7 @@ export const EmployeeManagementDialog: React.FC<EmployeeManagementDialogProps> =
                 fullWidth
                 required
                 value={hourlyCostRate}
-                onChange={(e) => setHourlyCostRate(e.target.value)}
+                onChange={(e) => handleHourlyCostRateChange(e.target.value)}
                 InputProps={{
                   startAdornment: <InputAdornment position="start">$</InputAdornment>,
                   endAdornment: (
@@ -352,7 +379,7 @@ export const EmployeeManagementDialog: React.FC<EmployeeManagementDialogProps> =
                 fullWidth
                 required
                 value={weeklyCapacityHours}
-                onChange={(e) => setWeeklyCapacityHours(e.target.value)}
+                onChange={(e) => handleWeeklyCapacityChange(e.target.value)}
                 InputProps={{
                   endAdornment: <InputAdornment position="end">hrs/wk</InputAdornment>,
                 }}

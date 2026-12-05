@@ -2,6 +2,7 @@ using CompanyCRM.Application.Interfaces;
 using CompanyCRM.Infrastructure.BackgroundJobs;
 using CompanyCRM.Infrastructure.Email;
 using CompanyCRM.Infrastructure.ExternalSync;
+using CompanyCRM.Infrastructure.Identity;
 using CompanyCRM.Infrastructure.Persistence;
 using CompanyCRM.Infrastructure.Services;
 using Hangfire;

@@ -240,6 +240,7 @@ public class WorkflowEngineService : IWorkflowEngineService
             item.CreatedBy.FullName,
             item.AssigneeId,
             item.Assignee?.FullName,
+            item.Assignee?.AvatarUrl,
             item.ReviewerId,
             item.Reviewer?.FullName,
             item.ReviewStatus,
@@ -249,6 +250,11 @@ public class WorkflowEngineService : IWorkflowEngineService
             item.ExternalId,
             item.ExternalUrl,
             item.LastSyncedAt,
+            item.LastSyncedContentHash,
+            item.LastSyncOrigin,
+            0,
+            0,
+            false,
             item.CreatedAt,
             item.UpdatedAt
         );

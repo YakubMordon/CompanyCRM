@@ -118,11 +118,11 @@ export const CompensationDataGrid: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: 1.5,
+            height: '100%',
             overflow: 'hidden',
           }}
         >
           <Avatar
-            src={params.row.department} // Avatar image placeholder
             alt={params.value}
             sx={{ width: 32, height: 32, fontSize: '0.85rem' }}
           >
@@ -133,7 +133,7 @@ export const CompensationDataGrid: React.FC = () => {
               {params.value}
             </Typography>
             <Typography variant="caption" color="text.secondary" noWrap display="block">
-              {params.row.jobTitle}
+              {params.row.email}
             </Typography>
           </Box>
         </Box>
@@ -269,7 +269,7 @@ export const CompensationDataGrid: React.FC = () => {
       renderCell: (params: GridRenderCellParams<EmployeeCompensationDto>) => {
         const isSelf = currentUser?.id === params.row.employeeId;
         return (
-          <Box sx={{ display: 'flex', gap: 0.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', height: '100%', gap: 0.5 }}>
             <Tooltip title="Edit Employee">
               <IconButton
                 size="small"
