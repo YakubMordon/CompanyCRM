@@ -20,7 +20,8 @@ public static class CapacityScoringEngine
     public static DeveloperCandidateMatchDto ScoreCandidate(
         WorkItem workItem,
         Employee employee,
-        decimal currentlyAllocatedHours)
+        decimal currentlyAllocatedHours,
+        decimal approvedLeaveDaysThisWeek = 0m)
     {
         var text = $"{workItem.Title} {workItem.Description}".ToLowerInvariant();
         var skills = employee.Skills ?? Array.Empty<EmployeeSkill>();
@@ -68,7 +69,8 @@ public static class CapacityScoringEngine
             skillMatchScore = 25.0m;
         }
 
-        var weeklyCapacity = Math.Max(1.0m, employee.WeeklyCapacityHours);
+        var leaveHours = Math.Max(0m, approvedLeaveDaysThisWeek) * 8.0m;
+        var weeklyCapacity = Math.Max(1.0m, employee.WeeklyCapacityHours - leaveHours);
         var availableHours = Math.Max(0m, weeklyCapacity - currentlyAllocatedHours);
         var projectedHours = currentlyAllocatedHours + Math.Max(0m, workItem.EstimatedHours);
         var projectedUtilization = Math.Round((projectedHours / weeklyCapacity) * 100m, 1);

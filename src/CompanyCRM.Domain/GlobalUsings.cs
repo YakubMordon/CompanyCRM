@@ -12,3 +12,4 @@ global using CompanyCRM.Domain.Modules.ExternalSync.Entities;
 global using CompanyCRM.Domain.Modules.Notifications.Entities;
 global using CompanyCRM.Domain.Modules.AiOperations.Entities;
 global using CompanyCRM.Domain.Modules.MobileSync.Entities;
+global using CompanyCRM.Domain.Modules.Vacations.Entities;

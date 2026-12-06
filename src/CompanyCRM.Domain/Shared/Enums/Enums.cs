@@ -191,3 +191,33 @@ public enum SsoProviderType
     Okta = 2,
     EntraId = 3
 }
+
+/// <summary>
+/// Approval lifecycle status of a vacation or leave request.
+/// </summary>
+public enum VacationRequestStatus
+{
+    Pending = 0,
+    Approved = 1,
+    Rejected = 2,
+    Cancelled = 3
+}
+
+/// <summary>
+/// Classification of a vacation balance adjustment for audit history.
+/// </summary>
+public enum VacationAdjustmentType
+{
+    AnnualGrant = 0,
+    ManualAdjustment = 1,
+    CarryOver = 2,
+    CarryOverExpiry = 3,
+    PolicyDefault = 4
+}
+
+public enum SoleApproverFallback
+{
+    Block = 0,
+    AutoApprove = 1
+}
+

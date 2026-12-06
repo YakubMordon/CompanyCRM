@@ -12,6 +12,7 @@ global using CompanyCRM.Domain.Modules.ExternalSync.Entities;
 global using CompanyCRM.Domain.Modules.Notifications.Entities;
 global using CompanyCRM.Domain.Modules.AiOperations.Entities;
 global using CompanyCRM.Domain.Modules.MobileSync.Entities;
+global using CompanyCRM.Domain.Modules.Vacations.Entities;
 
 global using CompanyCRM.Application.Modules.Identity.DTOs;
 global using CompanyCRM.Application.Modules.Identity.Interfaces;
@@ -36,3 +37,6 @@ global using CompanyCRM.Application.Modules.AiOperations.Interfaces;
 global using CompanyCRM.Application.Modules.AiOperations.Services;
 global using CompanyCRM.Application.Modules.MobileSync.DTOs;
 global using CompanyCRM.Application.Modules.MobileSync.Interfaces;
+global using CompanyCRM.Application.Modules.Vacations.DTOs;
+global using CompanyCRM.Application.Modules.Vacations.Interfaces;
+global using CompanyCRM.Application.Modules.Vacations.Services;

@@ -45,6 +45,12 @@ public class CrmDbContext : DbContext
     public DbSet<PushNotificationLog> PushNotificationLogs => Set<PushNotificationLog>();
     public DbSet<MobileMutationReceipt> MobileMutationReceipts => Set<MobileMutationReceipt>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<VacationBalance> VacationBalances => Set<VacationBalance>();
+    public DbSet<VacationBalanceAdjustment> VacationBalanceAdjustments => Set<VacationBalanceAdjustment>();
+    public DbSet<VacationRequest> VacationRequests => Set<VacationRequest>();
+    public DbSet<LeaveTypeDefinition> LeaveTypeDefinitions => Set<LeaveTypeDefinition>();
+    public DbSet<VacationSettings> VacationSettings => Set<VacationSettings>();
+    public DbSet<PublicHoliday> PublicHolidays => Set<PublicHoliday>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

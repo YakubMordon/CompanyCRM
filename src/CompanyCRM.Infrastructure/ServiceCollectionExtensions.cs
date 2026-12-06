@@ -118,6 +118,7 @@ public static class ServiceCollectionExtensions
         });
         services.AddScoped<IPushNotificationService>(sp => sp.GetRequiredService<PushNotificationService>());
         services.AddScoped<IMobileSyncService, MobileSyncService>();
+        services.AddScoped<IVacationService, VacationService>();
 
         // 7b. Multi-Tenancy, Enterprise SSO (Keycloak + Simulator), & Workflow Engine (Phase 5)
         services.AddScoped<ITenantContext, TenantContext>();

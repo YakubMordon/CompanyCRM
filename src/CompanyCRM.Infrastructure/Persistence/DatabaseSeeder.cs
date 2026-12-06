@@ -19,6 +19,18 @@ public class DatabaseSeeder
     {
         if (await _context.Employees.AnyAsync(ct))
         {
+            if (!await _context.LeaveTypeDefinitions.IgnoreQueryFilters().AnyAsync(ct))
+            {
+                var defaultLeaveTypes = Modules.Vacations.Services.DefaultLeaveTypes.Create();
+                foreach (var lt in defaultLeaveTypes)
+                {
+                    lt.TenantId = Organization.DefaultTenantId;
+                }
+                _context.LeaveTypeDefinitions.AddRange(defaultLeaveTypes);
+                _context.VacationSettings.Add(new VacationSettings { TenantId = Organization.DefaultTenantId });
+                await _context.SaveChangesAsync(ct);
+            }
+
             _logger.LogInformation("Database already seeded. Skipping initial seeding.");
             return;
         }
@@ -873,6 +885,50 @@ public class DatabaseSeeder
                 NotifyEmail = true
             }
         );
+
+        await _context.SaveChangesAsync(ct);
+
+        // Seed initial Vacation Balances for the current year for all demo employees
+        var currentYear = DateTime.UtcNow.Year;
+        var allEmployees = await _context.Employees.ToListAsync(ct);
+        var managerId = allEmployees.FirstOrDefault(e => e.Role == AppRole.HigherManagement)?.Id
+                        ?? allEmployees.First().Id;
+
+        var leaveTypes = Modules.Vacations.Services.DefaultLeaveTypes.Create();
+        _context.LeaveTypeDefinitions.AddRange(leaveTypes);
+        _context.VacationSettings.Add(new VacationSettings());
+        await _context.SaveChangesAsync(ct);
+        var annualType = leaveTypes.First(t => t.Code == "ANNUAL");
+
+        foreach (var emp in allEmployees)
+        {
+            var entitled = emp.Role == AppRole.HigherManagement ? 25m : 20m;
+            var balance = new VacationBalance
+            {
+                EmployeeId = emp.Id,
+                LeaveTypeId = annualType.Id,
+                Year = currentYear,
+                EntitledDays = entitled,
+                CarriedOverDays = 2m,
+                AdjustedDays = 0m,
+                Notes = "Initial annual vacation grant"
+            };
+            _context.VacationBalances.Add(balance);
+            _context.VacationBalanceAdjustments.Add(new VacationBalanceAdjustment
+            {
+                VacationBalanceId = balance.Id,
+                EmployeeId = emp.Id,
+                LeaveTypeId = annualType.Id,
+                Year = currentYear,
+                AdjustmentType = VacationAdjustmentType.AnnualGrant,
+                DeltaDays = entitled + 2m,
+                PreviousTotalDays = 0m,
+                NewTotalDays = entitled + 2m,
+                Reason = "Initial annual vacation grant + 2 days carry-over",
+                ChangedByEmployeeId = managerId,
+                ChangedAt = DateTimeOffset.UtcNow
+            });
+        }
 
         await _context.SaveChangesAsync(ct);
         _logger.LogInformation("Database successfully seeded with demo dataset!");

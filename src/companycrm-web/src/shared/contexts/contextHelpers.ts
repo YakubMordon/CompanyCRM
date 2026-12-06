@@ -42,13 +42,14 @@ export function canAccessRoute(
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 
   // Employee, TeamLead, HigherManagement common routes:
-  // /workspace, /, /employees, /profile, /planning
+  // /workspace, /, /employees, /profile, /planning, /vacations
   if (
     normalizedPath === '/' ||
     normalizedPath === '/workspace' ||
     normalizedPath === '/employees' ||
     normalizedPath === '/profile' ||
-    normalizedPath === '/planning'
+    normalizedPath === '/planning' ||
+    normalizedPath === '/vacations'
   ) {
     return true;
   }

@@ -13,6 +13,7 @@ import { ExternalSyncPage } from '@/modules/external-sync/pages/ExternalSyncPage
 import { EmployeesDirectoryPage } from '@/modules/employees/pages/EmployeesDirectoryPage';
 import { UserProfilePage } from '@/modules/employees/pages/UserProfilePage';
 import { PlanningPage } from '@/modules/planning/pages/PlanningPage';
+import { VacationsPage } from '@/modules/vacations/pages/VacationsPage';
 import { ManagementPortalPage } from '@/modules/billing/pages/ManagementPortalPage';
 import { AiOperationsPage } from '@/modules/ai-operations/pages/AiOperationsPage';
 import { EnterpriseSettingsPage } from '@/modules/identity/pages/EnterpriseSettingsPage';
@@ -75,6 +76,14 @@ export const App: React.FC = () => {
                       element={
                         <ProtectedRoute path="/planning">
                           <PlanningPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="vacations"
+                      element={
+                        <ProtectedRoute path="/vacations">
+                          <VacationsPage />
                         </ProtectedRoute>
                       }
                     />

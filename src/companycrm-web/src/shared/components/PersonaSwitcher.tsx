@@ -82,12 +82,15 @@ export const PersonaSwitcher: React.FC = () => {
         sx={{
           textTransform: 'none',
           py: 0.5,
-          px: 1.5,
+          px: { xs: 1, sm: 1.5 },
           borderColor: 'divider',
           borderRadius: 2,
           display: 'flex',
           alignItems: 'center',
           gap: 1,
+          whiteSpace: 'nowrap',
+          flexShrink: 0,
+          minWidth: 0,
         }}
       >
         <Avatar

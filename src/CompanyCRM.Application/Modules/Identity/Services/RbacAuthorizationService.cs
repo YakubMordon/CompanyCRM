@@ -46,6 +46,18 @@ public class RbacAuthorizationService : IRbacAuthorizationService
         return context.IsAuthenticated && context.Role == AppRole.HigherManagement;
     }
 
+    public bool CanReviewVacations(SecurityContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return context.IsAuthenticated && (context.Role == AppRole.TeamLead || context.Role == AppRole.HigherManagement);
+    }
+
+    public bool CanManageVacationAllowances(SecurityContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return context.IsAuthenticated && context.Role == AppRole.HigherManagement;
+    }
+
     /// <inheritdoc />
     public int GetAuthorizationStatusCode(SecurityContext context, string endpoint, string httpMethod = "GET")
     {
@@ -88,6 +100,37 @@ public class RbacAuthorizationService : IRbacAuthorizationService
             normalizedPath.StartsWith("/api/reviews/", StringComparison.OrdinalIgnoreCase))
         {
             return (context.Role == AppRole.TeamLead || context.Role == AppRole.HigherManagement) ? 200 : 403;
+        }
+
+        // Vacation approvals require TeamLead or HigherManagement
+        if (normalizedPath.StartsWith("/api/vacations/requests/", StringComparison.OrdinalIgnoreCase) &&
+            (normalizedPath.EndsWith("/approve", StringComparison.OrdinalIgnoreCase) ||
+             normalizedPath.EndsWith("/reject", StringComparison.OrdinalIgnoreCase)))
+        {
+            return (context.Role == AppRole.TeamLead || context.Role == AppRole.HigherManagement) ? 200 : 403;
+        }
+
+        // Vacation allowances: GET is TeamLead/HigherManagement; write actions are HigherManagement only
+        if (normalizedPath.Equals("/api/vacations/allowances", StringComparison.OrdinalIgnoreCase) ||
+            normalizedPath.StartsWith("/api/vacations/allowances/", StringComparison.OrdinalIgnoreCase))
+        {
+            if (httpMethod.Equals("GET", StringComparison.OrdinalIgnoreCase))
+            {
+                return (context.Role == AppRole.TeamLead || context.Role == AppRole.HigherManagement) ? 200 : 403;
+            }
+            return context.Role == AppRole.HigherManagement ? 200 : 403;
+        }
+
+        // Vacation settings, leave-types, holidays: GET is all authenticated; write actions are HigherManagement only
+        if (normalizedPath.StartsWith("/api/vacations/settings", StringComparison.OrdinalIgnoreCase) ||
+            normalizedPath.StartsWith("/api/vacations/leave-types", StringComparison.OrdinalIgnoreCase) ||
+            normalizedPath.StartsWith("/api/vacations/holidays", StringComparison.OrdinalIgnoreCase))
+        {
+            if (httpMethod.Equals("GET", StringComparison.OrdinalIgnoreCase))
+            {
+                return 200;
+            }
+            return context.Role == AppRole.HigherManagement ? 200 : 403;
         }
 
         // Standard authenticated endpoints default to 200 OK

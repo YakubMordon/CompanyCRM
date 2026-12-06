@@ -37,4 +37,6 @@ public class Employee : BaseEntity<Guid>, ITenantScoped
     public ICollection<DailyPlan> DailyPlans { get; set; } = new List<DailyPlan>();
     public ICollection<DailyPlanReminderLog> ReminderLogs { get; set; } = new List<DailyPlanReminderLog>();
     public ICollection<WorkItemHistory> HistoryEntries { get; set; } = new List<WorkItemHistory>();
+    public ICollection<VacationBalance> VacationBalances { get; set; } = new List<VacationBalance>();
+    public ICollection<VacationRequest> VacationRequests { get; set; } = new List<VacationRequest>();
 }
