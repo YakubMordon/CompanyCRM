@@ -87,6 +87,11 @@ Draft → PendingReview → {
 ### 8. Real-Time SignalR Engine
 - Hub endpoint at `/hubs/crm` pushes immediate notifications to connected browsers on work item updates, review decisions, timer state changes, and sync events without requiring page refreshes.
 
+### 9. Configurable Vacation & Leave Management
+- **Per-Tenant Leave Types**: Supports Annual Vacation, Sick Leave, Unpaid Leave, and custom admin-defined types with configurable paid/unpaid flags, balance tracking, min notice, max days per request, half-day, and retroactive rules.
+- **Role-Based Approval Governance**: Employees can submit requests; `TeamLead` and `HigherManagement` review requests, while **self-approval is strictly blocked for all roles** (including `HigherManagement`, with configurable sole-approver fallback).
+- **Allowances, Holidays & Working Week**: `HigherManagement` can set/adjust per-type yearly allowances, run bulk yearly grants with carry-over, configure working days, and manage public holidays.
+
 ---
 
 ## 🏗 Architecture & Tech Stack
